@@ -5,7 +5,7 @@ built from scratch as a learning project. The goal is to progress from reset and
 boot, through tasks, scheduling, and synchronization, to a port on STM32
 hardware. See [MISSION.md](MISSION.md) and [LEARNING-PLAN.md](LEARNING-PLAN.md).
 
-## Built with agents
+## agent as teacher
 
 This repository is developed using agent skills from
 [mattpocock/skills](https://github.com/mattpocock/skills). Those skills drive the
