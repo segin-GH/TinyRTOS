@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TinyRTOS · A repeatable boot check</title>
+<link rel="stylesheet" href="../assets/teaching.css">
+</head>
+<body><main>
+<p class="eyebrow">TINYRTOS · 18</p>
+<h1>Turn the boot line into a test</h1>
+<p>So far you’ve run QEMU and read the UART output yourself. A <strong>smoke test</strong> is a small automated check of a basic behavior. Here, a program on your development machine launches QEMU, watches the guest’s serial output, and reports whether the kernel reached the existing <code>TinyRTOS boot</code> line.</p>
+<p><code>main()</code> prints that line after setting up UART but before launching the first task. Finding it confirms that much of the boot path. Your tasks run in loops, so the test program needs to decide when to stop QEMU and how long to wait for the line. <a href="../reference/printk-path.html">Boot output path</a></p>
+
+<h2>Your task</h2>
+<p>Write one host-side command that takes a built <code>kernel.elf</code> and runs it on <code>mps2-an385</code> with the serial output captured. Use a deadline measured on the host so the test also finishes when the guest gets stuck.</p>
+<ul>
+<li>When the complete boot line arrives before the deadline, stop QEMU and exit with status zero.</li>
+<li>When QEMU exits before printing the line or the deadline expires, report the reason, show any captured output, and exit with a nonzero status.</li>
+<li>When the command finishes, its QEMU process must be gone.</li>
+</ul>
+<p>Use the QEMU command from the <a href="0014-first-printk.html">first <code>printk</code> lesson</a> as your starting point. <a href="https://www.qemu.org/docs/master/system/invocation.html">QEMU command-line reference</a></p>
+
+<h2>Check both outcomes</h2>
+<ol>
+<li>Run against your current ELF and confirm a successful exit after the boot line.</li>
+<li>Try a nonexistent ELF and confirm that a QEMU launch failure produces a nonzero status.</li>
+<li>In a local test run, launch QEMU with <code>-S</code> so the guest CPU starts paused. Confirm that your deadline expires, the command returns a nonzero status, and QEMU is gone.</li>
+</ol>
+<details><summary>Check your reasoning</summary><p>If the boot line appears and both tasks later hang, this test still passes. The boot line was printed before the first task launched. A later test can check task progress using a marker emitted after launch.</p></details>
+<aside><p>Share the command and its three outcomes when you’ve run them. Ask me if you want to walk through how the host process receives the guest’s serial output.</p></aside>
+<p><a href="0017-blocking-mutex.html">Previous lesson</a> · <a href="../reference/printk-path.html">Printk reference</a></p>
+</main></body>
+</html>
