@@ -43,8 +43,12 @@ void task_schedule_next(void)
     task_set_current_running_task(current_task);
 }
 
+volatile uint32_t system_ticks;
+
 void task_countdown_processing(void)
 {
+    ++system_ticks;
+
     // this we can make it into a array and loop it for dynamic handling of all the task
 
     if (task_a_record.sleep_state == SLEEPING)
@@ -118,7 +122,7 @@ void task_a(void)
         if (ret != 0)
             continue;
 
-        printk("Hello From task A. \n");
+        LOG("Hello From task A.");
         task_sleep(50);
         mut_unlock(&my_mut);
         task_sleep(20);
@@ -132,7 +136,7 @@ void task_b(void)
         int ret = mut_lock(&my_mut);
         if (ret != 0)
             continue;
-        printk("Hello From task b. \n");
+        LOG("Hello From task b.");
         task_sleep(50);
         mut_unlock(&my_mut);
         task_sleep(10);
@@ -165,7 +169,7 @@ int main(void)
 
     uart_init(&uart);
 
-    printk("TinyRTOS boot\n");
+    LOG("TinyRTOS boot");
 
     *systick_reload = 999u;
     *systick_current = 0u;

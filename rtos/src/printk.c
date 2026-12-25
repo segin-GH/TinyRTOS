@@ -12,3 +12,23 @@ void printk(const char *msg)
         msg++;
     }
 }
+
+void log_write(uint32_t ticks, const char *func, const char *msg)
+{
+    char digits[11];
+    char *start = digits + sizeof(digits);
+    *--start = '\0';
+    do
+    {
+        *--start = '0' + ticks % 10;
+        ticks /= 10;
+    } while (ticks);
+
+    printk("(");
+    printk(start);
+    printk(")[");
+    printk(func);
+    printk("] ");
+    printk(msg);
+    printk("\n");
+}
