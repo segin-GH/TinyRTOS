@@ -1,9 +1,9 @@
 cmake_minimum_required(VERSION 3.16)
 project(TinyRTOS LANGUAGES C ASM)
 
-add_executable(kernel.elf
+add_library(rtos OBJECT
     src/startup.S
-    src/main.c
+    src/kernel.c
     src/lk.c
     src/tsk.c
     src/sem.c
@@ -12,9 +12,9 @@ add_executable(kernel.elf
     src/hal/uart/uart.c
 )
 
-target_include_directories(kernel.elf PRIVATE src)
+target_include_directories(rtos PUBLIC src)
 
-target_compile_options(kernel.elf PRIVATE
+target_compile_options(rtos PUBLIC
     -mcpu=cortex-m3
     -mthumb
     -g
@@ -22,9 +22,20 @@ target_compile_options(kernel.elf PRIVATE
     $<$<COMPILE_LANGUAGE:C>:-ffreestanding>
 )
 
-target_link_options(kernel.elf PRIVATE
+target_link_options(rtos INTERFACE
     -mcpu=cortex-m3
     -mthumb
     -nostdlib
     -T "${CMAKE_CURRENT_SOURCE_DIR}/linker.ld"
 )
+
+function(add_firmware name source)
+    add_executable(${name}.elf ${source})
+    target_link_libraries(${name}.elf PRIVATE rtos)
+    set_property(TARGET ${name}.elf PROPERTY LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/linker.ld")
+endfunction()
+
+add_firmware(kernel app/main.c)
+foreach(scenario tsk sleep mut sem)
+    add_firmware(test_${scenario} test/test_${scenario}.c)
+endforeach()
